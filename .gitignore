@@ -1,0 +1,15 @@
+# Local-only helper material
+.local_private/
+
+# Generated analysis outputs
+/results/figures/*
+!/results/figures/.gitkeep
+/results/tables/*
+!/results/tables/.gitkeep
+/results/logs/*
+!/results/logs/.gitkeep
+
+# Common local artifacts
+.DS_Store
+.Rhistory
+.RData

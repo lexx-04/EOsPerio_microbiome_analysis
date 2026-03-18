@@ -1,0 +1,6 @@
+step,level,taxa_before_step,taxa_removed_in_step,taxa_retained_after_step,removed_or_targeted,note
+decontam,species,15531,6,15525,Delftia sp. Cs1-4; Blattabacterium clevelandi; Staphylococcus sp. M0911; Invertebrate iridescent virus 31; Sulfitobacter sp. D7; Aneurinibacillus sp. XH2,decontam threshold P*=0.1; 54 biological samples; 317 negative-control taxa matched at species level
+manual_annotation_cleanup,species,15525,399,15126,explicit nonhuman endosymbionts; known nonhuman endosymbiont lineages; environmental amoeba-associated taxa; obvious nonoral parasitic eukaryotes; obvious plant-associated/crop pathogens; explicit nonhuman or nonoral viruses/phages,conservative annotation-based cleanup; ambiguous taxa retained or reviewed to avoid over-filtering; plausible oral/human-associated taxa protected
+final_analysis_table,phylum,,,88,,table used by manuscript analysis scripts
+final_analysis_table,genus,,,3526,,table used by manuscript analysis scripts
+final_analysis_table,species,,,15126,,table used by manuscript analysis scripts
