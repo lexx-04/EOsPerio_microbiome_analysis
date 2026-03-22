@@ -19,3 +19,5 @@ figures/
 source_data/
 scripts/archive_superseded/
 
+.Rproj.user
+*.Rproj
