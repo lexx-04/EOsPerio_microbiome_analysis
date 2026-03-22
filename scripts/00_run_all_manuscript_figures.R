@@ -4,11 +4,12 @@ get_script_path <- function() {
   file_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
   if (length(file_arg) > 0) {
     return(normalizePath(sub("^--file=", "", file_arg[1])))
-  }
+  } else if(rstudioapi::isAvailable()) return(normalizePath(getwd()))
   stop("Unable to determine script path.", call. = FALSE)
 }
 
 repo_root <- normalizePath(file.path(dirname(get_script_path()), ".."))
+if(rstudioapi::isAvailable()) repo_root <- normalizePath(getwd())
 setwd(repo_root)
 
 results_dirs <- c("results", "results/figures", "results/tables", "results/logs")
@@ -35,11 +36,11 @@ run_step <- function(script_path) {
 }
 
 scripts <- c(
-  "scripts/01_alpha_diversity_longitudinal.R",
-  "scripts/02_beta_diversity_bray_longitudinal.R",
-  "scripts/03_taxonomic_composition_and_differential_abundance.R",
-  "scripts/04_species_heatmap_descriptive.R",
-  "scripts/05_guild_level_analysis.R"
+  "scripts/01_alpha_diversity_longitudinal_nofilters.R",
+  "scripts/02_beta_diversity_bray_longitudinal_CoDA.R",
+  "scripts/03_taxonomic_composition_and_differential_abundance_CLR.R",
+  "scripts/04_species_heatmap_descriptive_Normalised.R",
+  "scripts/05_guild_level_analysis_Boxplots.R"
 )
 
 for (script_path in scripts) {
