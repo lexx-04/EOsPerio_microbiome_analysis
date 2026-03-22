@@ -4,6 +4,8 @@
 # Values are displayed as log10 mean abundance by treatment arm and timepoint.
 # The figure is descriptive rather than inferential.
 # Species categories are read from the annotation table.
+# Workflow summary: convert per-sample abundances to relative abundance, summarize by
+# Group x Time, then apply the display transformation used for the heatmap.
 
 suppressPackageStartupMessages({
   library(tidyverse)

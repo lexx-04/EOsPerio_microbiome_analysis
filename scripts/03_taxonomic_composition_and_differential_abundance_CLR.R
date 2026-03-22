@@ -25,6 +25,9 @@ top_taxa_counts <- c(phylum = 8, genus = 12, species = 15)
 primary_display_caps <- c(phylum = 10, genus = 10, species = 20)
 within_display_caps  <- c(phylum = 10, genus = 10, species = 10)
 
+# Keep phylum ratio analysis retired from the active default pipeline.
+run_phylum_ratio <- FALSE
+
 # DA filtering thresholds (applied only to DA testing)
 filter_rules <- list(
   phylum  = list(prevalence = 0.10, mean_abundance = 0.001),   # 0.1%
@@ -459,21 +462,21 @@ fit_taxon_models <- function(long_df, rank_label, pseudocount, filter_rule) {
         Taxon = taxon,
         Rank = rank_label,
         contrast = contrast,
-        estimate_log10 = estimate,
-        se_log10 = SE,
+        estimate_clr = estimate,
+        se_clr = SE,
         df = df,
         t_value = t.ratio,
         p_value = p.value,
-        ci_low_log10 = lower.CL,
-        ci_high_log10 = upper.CL,
-        log2_effect = estimate_log10 * log2(10),
-        se_log2 = se_log10 * log2(10),
-        ci_low_log2 = ci_low_log10 * log2(10),
-        ci_high_log2 = ci_high_log10 * log2(10),
-        fold_change = 10 ^ estimate_log10
+        ci_low_clr = lower.CL,
+        ci_high_clr = upper.CL,
+        clr_log2_effect = estimate_clr * log2(10),
+        se_clr_log2 = se_clr * log2(10),
+        ci_low_clr_log2 = ci_low_clr * log2(10),
+        ci_high_clr_log2 = ci_high_clr * log2(10)
       ) %>%
-      select(Taxon, Rank, contrast, estimate_log10, se_log10, df, t_value, p_value,
-             ci_low_log10, ci_high_log10, log2_effect, se_log2, ci_low_log2, ci_high_log2, fold_change)
+      select(Taxon, Rank, contrast, estimate_clr, se_clr, df, t_value, p_value,
+             ci_low_clr, ci_high_clr, clr_log2_effect, se_clr_log2,
+             ci_low_clr_log2, ci_high_clr_log2)
   })
 
   list(
@@ -513,7 +516,7 @@ select_display_taxa <- function(df, max_n) {
 
   if (n_q05 >= max_n) {
     df_sel <- df_q05 %>%
-      arrange(q_value, desc(abs(log2_effect))) %>%
+      arrange(q_value, desc(abs(clr_log2_effect))) %>%
       slice_head(n = max_n)
     truncated <- n_q05 > max_n
     if (truncated) {
@@ -523,7 +526,7 @@ select_display_taxa <- function(df, max_n) {
   } else {
     n_remaining <- max_n - n_q05
     df_add <- df_q10 %>%
-      arrange(q_value, desc(abs(log2_effect))) %>%
+      arrange(q_value, desc(abs(clr_log2_effect))) %>%
       slice_head(n = n_remaining)
     df_sel <- bind_rows(df_q05, df_add)
     truncated <- n_total > max_n
@@ -558,7 +561,7 @@ prepare_primary_plot_data <- function(results_df, contrast_name, max_n) {
   plot_df <- sel$data
   if (nrow(plot_df) > 0) {
     plot_df <- plot_df %>%
-      arrange(log2_effect) %>%
+      arrange(clr_log2_effect) %>%
       mutate(Taxon = factor(Taxon, levels = unique(Taxon)))
   }
 
@@ -580,7 +583,7 @@ plot_da_panel <- function(df, title, note, add_q_labels = FALSE,
                           include_subtitle = TRUE,
                           y_expand_mult = NULL,
                           y_expand_add = NULL,
-                          x_label = "Log2 effect (difference-in-differences)") {
+                          x_label = "CLR effect (log2 ratio units; difference-in-differences)") {
   subtitle_text <- if (include_subtitle) note else NULL
   top_margin <- if (compact_rows) 2 else 5.5
   bottom_margin <- if (compact_rows) 2 else 5.5
@@ -606,15 +609,15 @@ plot_da_panel <- function(df, title, note, add_q_labels = FALSE,
   }
 
   df <- df %>% mutate(q_label = sprintf("q=%.3f", q_value))
-  x_max <- max(df$ci_high_log2, df$log2_effect, na.rm = TRUE)
-  x_min <- min(df$ci_low_log2, df$log2_effect, na.rm = TRUE)
+  x_max <- max(df$ci_high_clr_log2, df$clr_log2_effect, na.rm = TRUE)
+  x_min <- min(df$ci_low_clr_log2, df$clr_log2_effect, na.rm = TRUE)
   x_span <- max(0.5, x_max - x_min)
   x_pad <- max(0.15, 0.08 * x_span)
   label_x <- x_max + x_pad
 
-  p <- ggplot(df, aes(x = log2_effect, y = Taxon)) +
+  p <- ggplot(df, aes(x = clr_log2_effect, y = Taxon)) +
     geom_vline(xintercept = 0, color = "grey60", linewidth = 0.4) +
-    geom_errorbarh(aes(xmin = ci_low_log2, xmax = ci_high_log2), height = 0.2, color = "grey50") +
+    geom_errorbarh(aes(xmin = ci_low_clr_log2, xmax = ci_high_clr_log2), height = 0.2, color = "grey50") +
     geom_point(aes(shape = sig_tier), size = 2.6, fill = "black") +
     scale_shape_manual(
       name = "BH-FDR",
@@ -660,14 +663,14 @@ plot_within_panel <- function(df, title, note, add_q_labels = FALSE) {
   }
 
   df <- df %>% mutate(q_label = sprintf("q=%.3f", q_value))
-  x_max <- max(df$ci_high_log2, df$log2_effect, na.rm = TRUE)
-  x_min <- min(df$ci_low_log2, df$log2_effect, na.rm = TRUE)
+  x_max <- max(df$ci_high_clr_log2, df$clr_log2_effect, na.rm = TRUE)
+  x_min <- min(df$ci_low_clr_log2, df$clr_log2_effect, na.rm = TRUE)
   x_pad <- max(0.1, 0.05 * (x_max - x_min))
   label_x <- x_max + x_pad
 
-  p <- ggplot(df, aes(x = log2_effect, y = Taxon)) +
+  p <- ggplot(df, aes(x = clr_log2_effect, y = Taxon)) +
     geom_vline(xintercept = 0, color = "grey60", linewidth = 0.4) +
-    geom_errorbarh(aes(xmin = ci_low_log2, xmax = ci_high_log2), height = 0.2, color = "grey50") +
+    geom_errorbarh(aes(xmin = ci_low_clr_log2, xmax = ci_high_clr_log2), height = 0.2, color = "grey50") +
     geom_point(aes(shape = sig_tier), size = 2.4, fill = "black") +
     scale_shape_manual(
       name = "BH-FDR",
@@ -676,7 +679,7 @@ plot_within_panel <- function(df, title, note, add_q_labels = FALSE) {
       limits = c("q<0.05", "0.05<=q<0.10"),
       drop = FALSE
     ) +
-    labs(title = title, subtitle = note, x = "Log2 effect (within-arm change)", y = NULL) +
+    labs(title = title, subtitle = note, x = "CLR effect (log2 ratio units; within-arm change)", y = NULL) +
     theme_minimal(base_size = 11) +
     theme(
       legend.position = "bottom",
@@ -885,6 +888,7 @@ for (rank_label in names(abundance_files)) {
 
   pseudocount <- get_pseudocount(rel_mat)
   qc_add("Pseudocount for ", rank_label, ": ", signif(pseudocount, 3))
+  qc_add("DA outcome for ", rank_label, ": CLR-transformed relative abundance")
 
   # Build long tables
   abn_rel <- as_tibble(rel_mat)
@@ -968,7 +972,7 @@ for (rank_label in names(abundance_files)) {
 
     da_caption_primary <- paste(
       "Filled black circle = BH-FDR q < 0.05; open circle = 0.05 ≤ q < 0.10;",
-      "horizontal line = 95% CI for log2 effect; vertical line at 0 = no differential change."
+      "horizontal line = 95% CI for CLR log-ratio effect (log2 units); vertical line at 0 = no differential change."
     )
 
     p_primary <- (p1 + p2 + plot_layout(ncol = 2, guides = "collect")) &
@@ -999,7 +1003,7 @@ for (rank_label in names(abundance_files)) {
 
     da_caption_within <- paste(
       "Filled black circle = BH-FDR q < 0.05; open circle = 0.05 ≤ q < 0.10;",
-      "horizontal line = 95% CI for log2 effect; vertical line at 0 = no within-arm change."
+      "horizontal line = 95% CI for CLR log-ratio effect (log2 units); vertical line at 0 = no within-arm change."
     )
 
     add_q_labels_within <- rank_label %in% c("phylum", "genus", "species")
@@ -1141,7 +1145,7 @@ if (!is.null(rank_results$genus$primary_chx_plot_data) &&
 
   combined_da_caption <- paste(
     "Filled black circle = BH-FDR q < 0.05; open circle = 0.05 <= q < 0.10;",
-    "horizontal line = 95% CI for log2 effect; vertical line at 0 = no differential change.\n",
+    "horizontal line = 95% CI for CLR log-ratio effect (log2 units); vertical line at 0 = no differential change.\n",
     "Positive = greater increase (or smaller decrease) than H2O;",
     "negative = greater decrease (or smaller increase) than H2O."
   )
@@ -1186,7 +1190,7 @@ if (!is.null(rank_results$genus$primary_chx_plot_data) &&
 # ----------------------------
 # Bacillota/Bacteroidota ratio (phylum)
 # ----------------------------
-if (!is.null(rank_results$phylum)) {
+if (run_phylum_ratio && !is.null(rank_results$phylum)) {
   phylum_long <- rank_results$phylum$long_df
   phylum_pseudo <- rank_results$phylum$pseudocount
 
@@ -1230,18 +1234,17 @@ if (!is.null(rank_results$phylum)) {
   ratio_cont <- contrast(emm_ratio, ratio_contrast_list)
   ratio_res <- summary(ratio_cont, infer = TRUE) %>%
     mutate(
-      estimate_log10 = estimate,
-      se_log10 = SE,
+      estimate_clr = estimate,
+      se_clr = SE,
       p_value = p.value,
-      ci_low_log10 = lower.CL,
-      ci_high_log10 = upper.CL,
-      log2_effect = estimate_log10 * log2(10),
-      ci_low_log2 = ci_low_log10 * log2(10),
-      ci_high_log2 = ci_high_log10 * log2(10),
-      fold_change = 10 ^ estimate_log10
+      ci_low_clr = lower.CL,
+      ci_high_clr = upper.CL,
+      clr_log2_effect = estimate_clr * log2(10),
+      ci_low_clr_log2 = ci_low_clr * log2(10),
+      ci_high_clr_log2 = ci_high_clr * log2(10)
     ) %>%
-    select(contrast, estimate_log10, se_log10, p_value, ci_low_log10, ci_high_log10,
-           log2_effect, ci_low_log2, ci_high_log2, fold_change)
+    select(contrast, estimate_clr, se_clr, p_value, ci_low_clr, ci_high_clr,
+           clr_log2_effect, ci_low_clr_log2, ci_high_clr_log2)
 
   # FDR within families (primary and within)
   ratio_primary <- ratio_res %>% filter(str_detect(contrast, "^primary_")) %>%
@@ -1300,6 +1303,8 @@ if (!is.null(rank_results$phylum)) {
     filename = file.path(figure_dir, "Bacillota_Bacteroidota_ratio_EOsPerio.png"),
     plot = p_ratio, width = ratio_fig_size["width"], height = ratio_fig_size["height"], units = "in", dpi = 300
   )
+} else if (!run_phylum_ratio) {
+  qc_add("Phylum ratio analysis disabled in active pipeline (run_phylum_ratio = FALSE).")
 }
 qc_add("All analyses complete. Outputs saved to: ", results_root)
 qc_flush()

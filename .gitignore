@@ -13,3 +13,9 @@
 .DS_Store
 .Rhistory
 .RData
+
+Rplots.pdf
+figures/
+source_data/
+scripts/archive_superseded/
+

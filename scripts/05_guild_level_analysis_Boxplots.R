@@ -3,6 +3,8 @@
 # Guild-level longitudinal analysis for EOsPerio saliva trial
 # Primary analysis: baseline-adjusted week2 comparison vs H2O
 # Secondary: within-group paired change and delta-model sensitivity
+# Figure display uses raw relative-abundance percentages for readability, while
+# inferential models use transformed abundances with a global pseudocount.
 
 suppressPackageStartupMessages({
   required_pkgs <- c(
