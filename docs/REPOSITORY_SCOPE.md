@@ -11,7 +11,6 @@ Included:
   `scripts/03_taxonomic_composition_and_differential_abundance_CLR.R`,
   `scripts/04_species_heatmap_descriptive_Normalised.R`,
   `scripts/05_guild_level_analysis_Boxplots.R`
-- Archived superseded script variants in `scripts/archive_superseded/`
 - Input data tables required by those scripts
 - Final active input tables:
   `data/metadata.csv`,
@@ -24,4 +23,3 @@ Included:
 Excluded:
 - Raw sequencing files and end-to-end preprocessing from FASTQ
 - Intermediate preprocessing files used during dataset preparation
-- Any claim that contamination-handling steps can be rerun from this repository alone
