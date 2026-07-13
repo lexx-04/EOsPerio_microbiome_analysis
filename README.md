@@ -26,8 +26,8 @@ The canonical final manuscript pipeline is orchestrated by `scripts/00_run_all_m
 5. `scripts/05_guild_level_analysis_Boxplots.R`
 
 These scripts are supportive sensitivity analyses and do not replace the primary manuscript analyses:
-6. 'scripts/06_primary_bray_change_sensitivity_covariates.R'
-7. 'scripts/07_alpha_diversity_sensitivity_covariates_and_workbook.R'
+6. `scripts/06_primary_bray_change_sensitivity_covariates.R`
+7. `scripts/07_alpha_diversity_sensitivity_covariates_and_workbook.R`
 
 Individual active scripts can also be run separately from the repository root. Running the scripts creates local outputs under `results/figures`, `results/tables`, and `results/logs`.
 
